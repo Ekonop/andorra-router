@@ -371,7 +371,3 @@ function shutdown() {
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
-
-// ---- small self-test hook (ship-it iteration 1) ------------------------------
-// Exposes a /selftest route that runs one harmless upstream call so the
-// systemd unit and the router can be smoke-checked without an external client.
