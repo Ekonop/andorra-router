@@ -24,6 +24,7 @@
  *   ROUTER_API_KEY          optional bearer key required on /v1/*
  *   ROUTER_TIMEOUT_MS       upstream fetch timeout (default 300000)
  *   ANDORRACODE_HOME        Andorra home (default ~/.andorracode)
+ *   ANDORRA_AUTH_MODULE     override path to the CLI auth module (auto-discovered otherwise)
  *   ANDORRA_INFERENCE_BASE  override base URL (default https://inference.andorracode.com/v1)
  *   ROUTER_DEFAULT_MODEL    model used for the `andorra` alias (default from config.json)
  */
@@ -33,16 +34,24 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { resolveAuthModule } from './lib/auth-module.mjs';
 
 const HOST = process.env.ROUTER_HOST || '127.0.0.1';
 const PORT = Number(process.env.ROUTER_PORT || 8787);
 const API_KEY = process.env.ROUTER_API_KEY || '';
 const TIMEOUT_MS = Math.max(1000, Number(process.env.ROUTER_TIMEOUT_MS || 300_000));
 const ANDORRA_HOME = process.env.ANDORRACODE_HOME || join(homedir(), '.andorracode');
-const AUTH_MODULE = join(ANDORRA_HOME, 'runtime/node/lib/node_modules/@andorra-labs/code/dist/src/auth/index.js');
 const INFERENCE_BASE = (process.env.ANDORRA_INFERENCE_BASE || 'https://inference.andorracode.com/v1').replace(/\/+$/, '');
 const BODY_LIMIT = 4 * 1024 * 1024;
 const DEFAULT_ALIAS_MODEL = process.env.ROUTER_DEFAULT_MODEL || 'qwen4-35b';
+
+let AUTH_MODULE;
+try {
+  AUTH_MODULE = resolveAuthModule({ andorraHome: ANDORRA_HOME });
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
 
 const gate = JSON.parse(await readFile(new URL('./andorra-gate.json', import.meta.url), 'utf8'));
 const auth = await import(pathToFileURL(AUTH_MODULE).href);

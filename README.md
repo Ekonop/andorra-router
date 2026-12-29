@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/Ekonop/andorra-router/actions/workflows/ci.yml/badge.svg)](https://github.com/Ekonop/andorra-router/actions/workflows/ci.yml)
 
-OpenAI-compatible local router for **Andorra Code** hosted inference.
+OpenAI-compatible local router for **Andorra Code** hosted inference — works on
+Linux, macOS, and Windows.
 
 It calls `https://inference.andorracode.com/v1/chat/completions` directly over
 HTTP — no `andorra --prompt` subprocess per request — and exposes a plain
@@ -18,10 +19,13 @@ read through the CLI's own auth module and refreshed automatically.
 
 ## Requirements
 
-- Node.js **20.11+** (22 / 24 recommended). No npm dependencies.
-- The [Andorra Code](https://andorracode.com) CLI installed and signed in, so
-  that `~/.andorracode/` (or `$ANDORRACODE_HOME`) contains the runtime and a
-  valid auth session.
+- Node.js **22.19+** (matches the Andorra Code CLI requirement; tested on Node
+  22 and 24, Linux/macOS/Windows). No npm dependencies.
+- The [Andorra Code](https://andorracode.com) CLI installed and signed in:
+  - **macOS / Linux** — `curl -fsSL https://updates.andorralabs.com/cli/install.sh | sh`
+  - **Windows** — `npm install -g @andorra-labs/code` (or install the desktop
+    app from [andorracode.com](https://andorracode.com))
+  - Then sign in with `andorra login`.
 
 ## Install
 
@@ -33,6 +37,37 @@ node server.mjs
 
 The router loads `andorra-gate.json` and the Andorra CLI auth module at startup.
 There is nothing to `npm install`.
+
+### Windows
+
+```powershell
+git clone https://github.com/Ekonop/andorra-router.git "$HOME\Projects\andorra-router"
+cd "$HOME\Projects\andorra-router"
+node server.mjs
+```
+
+The router locates the CLI auth module automatically in the global npm prefix
+(`%APPDATA%\npm\node_modules\@andorra-labs\code\dist\src\auth\index.js`), next
+to the running `node.exe`, under `%USERPROFILE%\.andorracode\runtime\...`, or
+via `npm root -g`. If your CLI is in a custom location, override it:
+
+```powershell
+$env:ANDORRA_AUTH_MODULE = "D:\npm\lib\node_modules\@andorra-labs\code\dist\src\auth\index.js"
+node server.mjs
+```
+
+Auto-start at sign-in (no admin rights needed — creates a hidden launcher in
+your Startup folder and starts the router now):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\windows\install-windows.ps1
+# optional: -Port 8787 -BindHost 127.0.0.1 -ApiKey "my-secret"
+# remove the Startup entry and stop the router:
+powershell -ExecutionPolicy Bypass -File .\windows\install-windows.ps1 -Uninstall
+```
+
+The CLI's secret is stored in Windows Credential Manager, so token refresh
+works whenever you are signed in.
 
 ## Run
 
@@ -50,7 +85,8 @@ Environment variables:
 | `ROUTER_PORT` | `8787` | Listen port. |
 | `ROUTER_API_KEY` | _(unset)_ | If set, `/v1/*` requires `Authorization: Bearer <key>`. `/health` stays open. |
 | `ROUTER_TIMEOUT_MS` | `300000` | Upstream request timeout in ms. |
-| `ANDORRACODE_HOME` | `~/.andorracode` | Andorra Code home directory. |
+| `ANDORRACODE_HOME` | `~/.andorracode` | Andorra Code home directory (`%USERPROFILE%\.andorracode` on Windows). |
+| `ANDORRA_AUTH_MODULE` | _(auto-discovered)_ | Full path to `@andorra-labs/code/dist/src/auth/index.js` if auto-discovery misses. |
 | `ANDORRA_INFERENCE_BASE` | `https://inference.andorracode.com/v1` | Upstream API base URL. |
 | `ROUTER_DEFAULT_MODEL` | `qwen4-35b` | Fallback model for the `andorra` alias. |
 
@@ -108,7 +144,9 @@ Notes:
 - Your own `system` / `developer` messages are appended to the Andorra gate
   prompt; user/assistant messages are forwarded as-is.
 
-## systemd user service
+## Service / auto-start
+
+### macOS / Linux — systemd user service
 
 A portable user unit is included as [`andorra-router.service`](andorra-router.service).
 It assumes the repository is cloned to `~/Projects/andorra-router`; adjust the
@@ -127,8 +165,13 @@ To start at boot without logging in, enable lingering:
 loginctl enable-linger "$USER"
 ```
 
-The CLI's secret lives in your desktop keyring, so token refresh requires an
-unlocked user session (the service restarts on failure until then).
+On Linux the CLI's secret lives in your desktop keyring, so token refresh
+requires an unlocked user session (the service restarts on failure until then).
+
+### Windows — Startup launcher
+
+Use [`windows/install-windows.ps1`](windows/install-windows.ps1) as shown in
+the Windows section above.
 
 ## How it works
 
@@ -143,6 +186,12 @@ This router injects both (`andorra-gate.json`), sets `tool_choice: "none"` so
 the model answers as a plain assistant, and authenticates with your Cognito
 access token obtained via the CLI's own `auth` module (`getAccessToken()`),
 cached until near expiry and refreshed on `401`.
+
+Auth module discovery (`lib/auth-module.mjs`) checks the bundled runtime layout
+(`~/.andorracode/runtime/node/...`), the global npm prefix
+(`%APPDATA%\npm\node_modules` on Windows, `/usr/local/lib/node_modules` etc. on
+POSIX), the directory next to the running `node` binary, and finally
+`npm root -g`. `ANDORRA_AUTH_MODULE` overrides everything.
 
 Gate notes from the reverse-engineering bisection:
 

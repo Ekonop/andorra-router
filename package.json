@@ -1,6 +1,6 @@
 {
   "name": "andorra-router",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "OpenAI-compatible local router for Andorra Code hosted inference (direct API, no CLI subprocess per request)",
   "type": "module",
   "bin": {
@@ -8,8 +8,10 @@
   },
   "files": [
     "server.mjs",
+    "lib",
     "andorra-gate.json",
     "andorra-router.service",
+    "windows",
     "README.md",
     "LICENSE"
   ],
@@ -18,7 +20,7 @@
     "test": "node --test test.mjs"
   },
   "engines": {
-    "node": ">=20.11"
+    "node": ">=22.19"
   },
   "repository": {
     "type": "git",
@@ -34,7 +36,8 @@
     "local-llm",
     "router",
     "proxy",
-    "nodejs"
+    "nodejs",
+    "windows"
   ],
   "author": "Vansh (Ekonop)",
   "license": "MIT"
