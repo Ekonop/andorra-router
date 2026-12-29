@@ -1,0 +1,20 @@
+[Unit]
+Description=Andorra Code OpenAI-compatible inference router (direct API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/vansh/Projects/andorra-router
+ExecStart=/usr/bin/node /home/vansh/Projects/andorra-router/server.mjs
+Environment=HOME=/home/vansh
+Environment=ANDORRACODE_HOME=/home/vansh/.andorracode
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+Environment=ROUTER_HOST=127.0.0.1
+Environment=ROUTER_PORT=8787
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
