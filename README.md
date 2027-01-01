@@ -4,6 +4,17 @@
 
 [![CI](https://github.com/Ekonop/andorra-router/actions/workflows/ci.yml/badge.svg)](https://github.com/Ekonop/andorra-router/actions/workflows/ci.yml)
 
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-light.svg" />
+    <img src="docs/assets/architecture-dark.svg" width="900" alt="OpenAI-compatible local router that translates SDK requests into direct HTTP calls to Andorra Code hosted inference with no CLI subprocess per request." />
+  </picture>
+  <br />
+  <sub>Generated from <a href="diagrams/architecture.motion"><code>diagrams/architecture.motion</code></a> using <a href="https://github.com/Ekonop/readme-motion">readme-motion</a>.</sub>
+</p>
+
 OpenAI-compatible local router for **Andorra Code** hosted inference — works on
 Linux, macOS, and Windows.
 

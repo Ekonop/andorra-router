@@ -1,0 +1,22 @@
+diagram flow
+name architecture
+title andorra-router Flow
+desc OpenAI-compatible local router that translates SDK requests into direct HTTP calls to Andorra Code hosted inference with no CLI subprocess per request.
+band Direct HTTP · zero subprocess overhead
+accent #0284c7
+speed 1.0
+
+node sdk "OpenAI Clients" col=0 icon=terminal tag="SDK · IDE · curl"
+  item "Standard /v1 API"
+  item "Streaming completions"
+
+node router "andorra-router" col=1 icon=bolt tag="Node.js"
+  item "Direct HTTP translation"
+  item "No CLI spawn per request"
+
+node cloud "Andorra Code" col=2 icon=cloud tag="hosted inference"
+  item "Upstream API endpoint"
+  item "Auth & response mapping"
+
+link sdk router "OpenAI JSON" sub="localhost" style=bi tone=signal
+link router cloud "direct HTTPS" sub="low latency" style=bi tone=media
