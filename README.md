@@ -1,5 +1,7 @@
 # andorra-router
 
+![API](https://img.shields.io/badge/API-OpenAI--compatible-0f766e?style=flat-square) ![Runtime](https://img.shields.io/badge/runtime-Node.js-1f2937?style=flat-square) ![Mode](https://img.shields.io/badge/mode-Direct%20HTTP-0284c7?style=flat-square)
+
 [![CI](https://github.com/Ekonop/andorra-router/actions/workflows/ci.yml/badge.svg)](https://github.com/Ekonop/andorra-router/actions/workflows/ci.yml)
 
 OpenAI-compatible local router for **Andorra Code** hosted inference — works on
